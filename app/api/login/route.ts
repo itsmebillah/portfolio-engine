@@ -4,9 +4,11 @@ export async function POST(req: Request) {
 
   const body = await req.json();
 
+  // Fetch only the fields the client actually needs. The password
+  // (and any other user column) must never leave the server.
   const { data: user } = await supabase
     .from("users")
-    .select("*")
+    .select("id, username, name, role")
     .eq("email", body.email)
     .eq("password", body.password)
     .single();
@@ -18,8 +20,15 @@ export async function POST(req: Request) {
     });
   }
 
+  // Build the response explicitly so no extra column can leak
+  // through, even if the query above changes later.
   return Response.json({
     success: true,
-    user,
+    user: {
+      id: user.id,
+      username: user.username,
+      name: user.name,
+      role: user.role,
+    },
   });
 }
