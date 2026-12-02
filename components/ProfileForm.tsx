@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import ImageUploader from "@/components/ImageUploader";
 
-import { getCurrentUser } from "@/lib/auth";
+import { authHeaders, getCurrentUser } from "@/lib/auth";
 
 export default function ProfileForm() {
 
@@ -60,6 +60,9 @@ setFacebook(data.facebook || "");
 
     await fetch("/api/profile", {
       method: "PUT",
+
+      headers: authHeaders(),
+
       body: JSON.stringify({
         id: profile.id,
         name,

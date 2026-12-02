@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { authHeaders } from "@/lib/auth";
+
 export default function SectionManager() {
 
   const [sections, setSections] = useState<any[]>([]);
@@ -22,6 +24,9 @@ export default function SectionManager() {
 
     await fetch("/api/sections", {
       method: "PUT",
+
+      headers: authHeaders(),
+
       body: JSON.stringify({
         id,
         active: !active,

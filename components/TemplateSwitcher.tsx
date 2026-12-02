@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { authHeaders } from "@/lib/auth";
+
 export default function TemplateSwitcher() {
 
   const [loading, setLoading] = useState(false);
@@ -12,6 +14,9 @@ export default function TemplateSwitcher() {
 
     await fetch("/api/template", {
       method: "POST",
+
+      headers: authHeaders(),
+
       body: JSON.stringify({
         template,
       }),

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { getCurrentUser } from "@/lib/auth";
+import { authHeaders } from "@/lib/auth";
 
 export default function AddProjectForm() {
 
@@ -26,11 +26,10 @@ export default function AddProjectForm() {
 
   async function addProject() {
 
-    const user =
-      getCurrentUser();
-
     await fetch("/api/projects", {
       method: "POST",
+
+      headers: authHeaders(),
 
       body: JSON.stringify({
         title,
@@ -39,7 +38,6 @@ export default function AddProjectForm() {
         github_link: githubLink,
         cover_image: coverImage,
         tech_stack: techStack,
-        userId: user.id,
       }),
     });
 

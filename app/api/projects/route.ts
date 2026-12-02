@@ -1,5 +1,10 @@
 import { supabase } from "@/lib/supabase";
 
+import {
+  requireRowOwner,
+  requireSession,
+} from "@/lib/require-auth";
+
 export async function GET(req: Request) {
 
   const { searchParams } =
@@ -20,6 +25,13 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+
+  const session =
+    await requireSession(req);
+
+  if (session instanceof Response) {
+    return session;
+  }
 
   const body = await req.json();
 
@@ -42,8 +54,10 @@ export async function POST(req: Request) {
       tech_stack:
         body.tech_stack,
 
-      user_id:
-        body.userId,
+      // The owner always comes from the session, never from the
+      // request body, so one user cannot create projects for
+      // another user.
+      user_id: session.id,
     });
 
   return Response.json({
@@ -58,6 +72,17 @@ export async function DELETE(req: Request) {
 
   const id =
     searchParams.get("id");
+
+  const session =
+    await requireRowOwner(
+      req,
+      "projects",
+      id
+    );
+
+  if (session instanceof Response) {
+    return session;
+  }
 
   await supabase
     .from("projects")
