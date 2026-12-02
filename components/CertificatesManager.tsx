@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { getCurrentUser } from "@/lib/auth";
+import { authHeaders, getCurrentUser } from "@/lib/auth";
 
 export default function CertificatesManager() {
 
@@ -43,12 +43,12 @@ export default function CertificatesManager() {
 
   async function addCertificate() {
 
-    const user = getCurrentUser();
-
     await fetch(
       "/api/certificates",
       {
         method: "POST",
+
+        headers: authHeaders(),
 
         body: JSON.stringify({
           title,
@@ -58,7 +58,6 @@ export default function CertificatesManager() {
           image,
           issue_date:
             issueDate,
-          userId: user.id,
         }),
       }
     );
@@ -80,6 +79,8 @@ export default function CertificatesManager() {
       `/api/certificates?id=${id}`,
       {
         method: "DELETE",
+
+        headers: authHeaders(),
       }
     );
 

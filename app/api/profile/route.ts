@@ -1,5 +1,9 @@
 import { supabase } from "@/lib/supabase";
 
+import {
+  requireRowOwner,
+} from "@/lib/require-auth";
+
 export async function GET(req: Request) {
 
   const { searchParams } =
@@ -20,6 +24,17 @@ export async function GET(req: Request) {
 export async function PUT(req: Request) {
 
   const body = await req.json();
+
+  const session =
+    await requireRowOwner(
+      req,
+      "profile",
+      body.id
+    );
+
+  if (session instanceof Response) {
+    return session;
+  }
 
   await supabase
     .from("profile")

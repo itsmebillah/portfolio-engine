@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { authHeaders } from "@/lib/auth";
+
 export default function ClientList() {
 
   const [clients, setClients] =
@@ -47,6 +49,8 @@ export default function ClientList() {
       "/api/users/update",
       {
         method: "PUT",
+
+        headers: authHeaders(),
 
         body: JSON.stringify({
           id: selectedClient.id,

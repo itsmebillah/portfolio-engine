@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { getCurrentUser } from "@/lib/auth";
+import { authHeaders, getCurrentUser } from "@/lib/auth";
 
 export default function SkillsManager() {
 
@@ -31,14 +31,13 @@ export default function SkillsManager() {
 
   async function addSkill() {
 
-    const user = getCurrentUser();
-
     await fetch("/api/skills", {
       method: "POST",
 
+      headers: authHeaders(),
+
       body: JSON.stringify({
         name: skill,
-        userId: user.id,
       }),
     });
 
@@ -53,6 +52,8 @@ export default function SkillsManager() {
       `/api/skills?id=${id}`,
       {
         method: "DELETE",
+
+        headers: authHeaders(),
       }
     );
 

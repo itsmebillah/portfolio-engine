@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { getCurrentUser } from "@/lib/auth";
+import { authHeaders, getCurrentUser } from "@/lib/auth";
 
 export default function ProjectList() {
 
@@ -35,6 +35,8 @@ export default function ProjectList() {
       `/api/projects?id=${id}`,
       {
         method: "DELETE",
+
+        headers: authHeaders(),
       }
     );
 
