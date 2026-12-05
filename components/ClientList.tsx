@@ -63,12 +63,27 @@ export default function ClientList() {
     alert("Client updated");
   }
 
-  function loginAsClient(client: any) {
+  // "Login As" used to write the client's whole user object
+  // into localStorage, which the admin page then trusted. Now
+  // it asks the server to swap the session cookie to the
+  // client instead; only a signed-in super_admin can do that.
+  async function loginAsClient(client: any) {
 
-    localStorage.setItem(
-      "user",
-      JSON.stringify(client)
+    const res = await fetch(
+      "/api/session/impersonate",
+      {
+        method: "POST",
+
+        body: JSON.stringify({
+          userId: client.id,
+        }),
+      }
     );
+
+    if (!res.ok) {
+      alert("Could not switch to this client");
+      return;
+    }
 
     window.location.href =
       "/admin";

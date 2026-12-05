@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { getCurrentUser } from "@/lib/auth";
+import { fetchSessionUser } from "@/lib/auth";
 
 export default function CertificatesManager() {
 
@@ -26,7 +26,12 @@ export default function CertificatesManager() {
 
   async function loadCertificates() {
 
-    const user = getCurrentUser();
+    const user = await fetchSessionUser();
+
+    if (!user) {
+      window.location.href = "/login";
+      return;
+    }
 
     const res = await fetch(
       `/api/certificates?userId=${user.id}`
@@ -43,7 +48,11 @@ export default function CertificatesManager() {
 
   async function addCertificate() {
 
-    const user = getCurrentUser();
+    const user = await fetchSessionUser();
+
+    if (!user) {
+      return;
+    }
 
     await fetch(
       "/api/certificates",

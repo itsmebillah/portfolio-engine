@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { getCurrentUser } from "@/lib/auth";
+import { fetchSessionUser } from "@/lib/auth";
 
 export default function ProjectList() {
 
@@ -12,7 +12,12 @@ export default function ProjectList() {
   async function loadProjects() {
 
     const user =
-      getCurrentUser();
+      await fetchSessionUser();
+
+    if (!user) {
+      window.location.href = "/login";
+      return;
+    }
 
     const res = await fetch(
       `/api/projects?userId=${user.id}`

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { getCurrentUser } from "@/lib/auth";
+import { fetchSessionUser } from "@/lib/auth";
 
 export default function SkillsManager() {
 
@@ -14,7 +14,12 @@ export default function SkillsManager() {
 
   async function loadSkills() {
 
-    const user = getCurrentUser();
+    const user = await fetchSessionUser();
+
+    if (!user) {
+      window.location.href = "/login";
+      return;
+    }
 
     const res = await fetch(
       `/api/skills?userId=${user.id}`
@@ -31,7 +36,11 @@ export default function SkillsManager() {
 
   async function addSkill() {
 
-    const user = getCurrentUser();
+    const user = await fetchSessionUser();
+
+    if (!user) {
+      return;
+    }
 
     await fetch("/api/skills", {
       method: "POST",

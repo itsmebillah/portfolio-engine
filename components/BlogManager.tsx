@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { getCurrentUser } from "@/lib/auth";
+import { fetchSessionUser } from "@/lib/auth";
 
 export default function BlogManager() {
 
@@ -66,7 +66,12 @@ const [filter, setFilter] =
   async function loadBlogs() {
 
     const user =
-      getCurrentUser();
+      await fetchSessionUser();
+
+    if (!user) {
+      window.location.href = "/login";
+      return;
+    }
 
     const res = await fetch(
       `/api/blogs?userId=${user.id}`
@@ -85,7 +90,11 @@ const [filter, setFilter] =
   async function addBlog() {
 
     const user =
-      getCurrentUser();
+      await fetchSessionUser();
+
+    if (!user) {
+      return;
+    }
 
     await fetch("/api/blogs", {
       method: "POST",

@@ -21,11 +21,9 @@ export default function LoginPage() {
 
     if (data.success) {
 
-      localStorage.setItem(
-        "user",
-        JSON.stringify(data.user)
-      );
-
+      // No localStorage anymore: POST /api/login sets a signed
+      // HttpOnly session cookie, and the dashboards read the
+      // current user from GET /api/session.
       if (
   data.user.role ===
   "super_admin"
