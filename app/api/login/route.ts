@@ -4,6 +4,7 @@ import {
   isPasswordHash,
   verifyPassword,
 } from "@/lib/password";
+import { setSessionCookie } from "@/lib/session";
 
 export async function POST(req: Request) {
 
@@ -54,6 +55,16 @@ export async function POST(req: Request) {
       })
       .eq("id", user.id);
   }
+
+  // Issue the signed server session as an HttpOnly cookie. The
+  // client keeps no user object in localStorage anymore; it
+  // reads the current user from GET /api/session.
+  await setSessionCookie({
+    id: user.id,
+    username: user.username,
+    name: user.name,
+    role: user.role,
+  });
 
   return Response.json({
     success: true,
