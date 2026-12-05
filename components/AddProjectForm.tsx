@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { getCurrentUser } from "@/lib/auth";
+import { fetchSessionUser } from "@/lib/auth";
 
 export default function AddProjectForm() {
 
@@ -27,7 +27,11 @@ export default function AddProjectForm() {
   async function addProject() {
 
     const user =
-      getCurrentUser();
+      await fetchSessionUser();
+
+    if (!user) {
+      return;
+    }
 
     await fetch("/api/projects", {
       method: "POST",

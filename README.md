@@ -86,6 +86,7 @@ Open `http://localhost:3000`.
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public key governed by Row Level Security |
+| `SESSION_SECRET` | Secret used to sign session tokens (HMAC-SHA256); required in production |
 
 No service-role key should be exposed to this client-oriented prototype.
 
@@ -103,8 +104,8 @@ At the modernization baseline, compilation and TypeScript checking can complete 
 
 ## Security and Limitations
 
-- The login API compares credentials against fields in a custom `users` table rather than using a hardened Supabase Auth session.
-- Client-side user state is stored in `localStorage` and is not proof of authorization.
+- The login API compares credentials against fields in a custom `users` table rather than using a hardened Supabase Auth session. Passwords are scrypt-hashed, and a successful login issues a signed HttpOnly cookie session (`lib/session.ts`); the client reads the current user from `GET /api/session` instead of `localStorage`.
+- Mutation APIs do not yet verify the session server-side; they still trust the `userId` the client sends. Enforcing the session there is the remaining step.
 - API authorization and Row Level Security guarantees are not documented or tested.
 - Admin and super-admin routes require a complete threat-model and access-control review.
 - ESLint reports extensive `any`, effect, dependency, and image-handling findings.

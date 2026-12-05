@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import ImageUploader from "@/components/ImageUploader";
 
-import { getCurrentUser } from "@/lib/auth";
+import { fetchSessionUser } from "@/lib/auth";
 
 export default function ProfileForm() {
 
@@ -35,7 +35,12 @@ const [facebook, setFacebook] =
 
   async function loadProfile() {
 
-    const user = getCurrentUser();
+    const user = await fetchSessionUser();
+
+    if (!user) {
+      window.location.href = "/login";
+      return;
+    }
 
     const res = await fetch(
       `/api/profile?userId=${user.id}`

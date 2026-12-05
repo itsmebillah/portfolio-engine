@@ -6,6 +6,11 @@ import { useRouter } from "next/navigation";
 import CreateUserForm from "@/components/CreateUserForm";
 import ClientList from "@/components/ClientList";
 
+import {
+  fetchSessionUser,
+  logout,
+} from "@/lib/auth";
+
 export default function SuperAdminPage() {
 
   const router = useRouter();
@@ -24,37 +29,35 @@ export default function SuperAdminPage() {
 
   useEffect(() => {
 
-    const userData =
-      localStorage.getItem("user");
+    async function loadUser() {
 
-    if (!userData) {
-      router.push("/login");
-      return;
+      const currentUser =
+        await fetchSessionUser();
+
+      if (!currentUser) {
+        router.push("/login");
+        return;
+      }
+
+      if (
+        currentUser.role !==
+        "super_admin"
+      ) {
+        router.push("/admin");
+        return;
+      }
+
+      setUser(currentUser);
+
+      setLoading(false);
     }
 
-    const parsedUser =
-      JSON.parse(userData);
-
-    if (
-      parsedUser.role !==
-      "super_admin"
-    ) {
-      router.push("/admin");
-      return;
-    }
-
-    setUser(parsedUser);
-
-    setLoading(false);
+    loadUser();
 
   }, []);
 
-  function logout() {
-
-    localStorage.removeItem("user");
-
-    window.location.href = "/login";
-  }
+  // logout() from lib/auth clears the session cookie on the
+  // server and returns to the login page.
 
   if (loading) {
     return (

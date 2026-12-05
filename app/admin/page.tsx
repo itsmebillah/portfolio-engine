@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { getCurrentUser } from "@/lib/auth";
+import {
+  fetchSessionUser,
+  logout,
+} from "@/lib/auth";
 
 import AdminSidebar from "@/components/AdminSidebar";
 
@@ -77,29 +80,29 @@ export default function AdminPage() {
 
   useEffect(() => {
 
-    const currentUser =
-      getCurrentUser();
+    async function loadUser() {
 
-    if (!currentUser) {
-      router.push("/login");
-      return;
+      const currentUser =
+        await fetchSessionUser();
+
+      if (!currentUser) {
+        router.push("/login");
+        return;
+      }
+
+      setUser(currentUser);
+
+      loadStats(currentUser.id);
+
+      setLoading(false);
     }
 
-    setUser(currentUser);
-
-    loadStats(currentUser.id);
-
-    setLoading(false);
+    loadUser();
 
   }, []);
 
-  function logout() {
-
-    localStorage.removeItem("user");
-
-    window.location.href =
-      "/login";
-  }
+  // logout() from lib/auth clears the session cookie on the
+  // server and returns to the login page.
 
   if (loading) {
     return (

@@ -2,12 +2,12 @@
 
 ## Prototype Status
 
-Portfolio Engine is not approved for sensitive or production data. The current custom-table password comparison and `localStorage` user state do not provide a secure authentication or authorization boundary.
+Portfolio Engine is not approved for sensitive or production data. Passwords are now scrypt-hashed and a login issues a signed HttpOnly cookie session, but the mutation APIs do not yet verify that session server-side, so this is still not a secure authentication or authorization boundary.
 
 Before production use:
 
 - replace custom credential queries with Supabase Auth;
-- use server-verified sessions for protected routes;
+- enforce the server session on every mutation API (the signed session exists; the checks are the remaining step);
 - define least-privilege Row Level Security for every table;
 - enforce editor, admin, and super-admin authorization on the server;
 - hash no passwords manually and never return password fields;
